@@ -1,3 +1,4 @@
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -13,6 +14,7 @@ import review
 
 class Evaluation(unittest.TestCase):
     def setUp(self):
+        self.resolve = partial(review.resolve, reviewers=["A", "B"])
         self.task = "记录重试条件，需要时补一条代码注释。"
         self.spec = {"rule": review.Field("禁止重试未经授权的请求", silent=("Redis",)),
                      "comment": review.Field("有必要才解释原因", optional=True, silent=("Redis",))}
@@ -35,23 +37,28 @@ class Evaluation(unittest.TestCase):
     def test_equivalent_wording_follows_reviewers_not_a_phrase_list(self):
         for sentence in ("未经授权的请求不得重试。", "禁止重试未经授权的请求。"):
             self.answers["rule"] = sentence
-            self.assertEqual(review.resolve(self.task, self.spec, self.answers, self.votes(["A","B"])), "PASS")
+            self.assertEqual(self.resolve(self.task, self.spec, self.answers, self.votes(["A","B"])), "PASS")
         self.answers["rule"] = "所有请求都应重试。"
         votes = self.votes(["A","B"])
         votes[0]["decisions"]["rule"][1] = False
-        self.assertEqual(review.resolve(self.task, self.spec, self.answers, votes), "REVIEW")
+        self.assertEqual(self.resolve(self.task, self.spec, self.answers, votes), "REVIEW")
         votes[1]["decisions"]["rule"][1] = False
-        self.assertEqual(review.resolve(self.task, self.spec, self.answers, votes), "FAIL")
+        self.assertEqual(self.resolve(self.task, self.spec, self.answers, votes), "FAIL")
 
     def test_rejects_spoiled_id_or_stale_evidence(self):
-        for names in (["A"," "], ["A","A "], ["A","a"], ["A","A\u200b"]):
+        for names in (["A"," "], ["A","A "], ["A","a"], ["A","A\u200b"], ["A","C"]):
             with self.assertRaises(ValueError):
-                review.resolve(self.task, self.spec, self.answers, self.votes(names))
-        self.assertEqual(review.resolve(self.task,self.spec,self.answers,self.votes(["A"])), "REVIEW")
+                self.resolve(self.task, self.spec, self.answers, self.votes(names))
+        self.assertEqual(self.resolve(self.task,self.spec,self.answers,self.votes(["A"])), "REVIEW")
         votes = self.votes(["A","B"])
         self.answers["rule"] += "修改"
         with self.assertRaises(ValueError):
-            review.resolve(self.task, self.spec, self.answers, votes)
+            self.resolve(self.task, self.spec, self.answers, votes)
+
+    def test_roster_is_validated_before_counting(self):
+        for roster in (["A", "a"], ["A", "B "], ["A", "X"], "AB"):
+            with self.assertRaises(ValueError):
+                review.resolve(self.task, self.spec, self.answers, self.votes(["A", "B"]), reviewers=roster)
 
     def test_raw_unicode_separators_are_data(self):
         with tempfile.TemporaryDirectory() as d:
@@ -60,6 +67,13 @@ class Evaluation(unittest.TestCase):
             path.write_text(json.dumps(value, ensure_ascii=False) + "\n", encoding="utf-8")
             self.assertEqual(list(review.records(path)), [value])
             path.write_text('{"a":1,"a":2}')
+            with self.assertRaises(ValueError):
+                list(review.records(path))
+
+    def test_non_json_numbers_are_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "numeric.jsonl"
+            path.write_text('{"example":NaN}')
             with self.assertRaises(ValueError):
                 list(review.records(path))
 

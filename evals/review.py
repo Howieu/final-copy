@@ -17,11 +17,15 @@ def unique(pairs):
     return result
 
 
+def reject_constant(value):
+    raise ValueError("non-JSON numeric constant")
+
+
 def records(path: Path):
     with path.open(encoding="utf-8") as stream:
         for line in stream:  # JSON strings may contain Unicode paragraph separators.
             if line.strip():
-                record = json.loads(line, object_pairs_hook=unique)
+                record = json.loads(line, object_pairs_hook=unique, parse_constant=reject_constant)
                 if not isinstance(record, dict):
                     raise ValueError("expected object")
                 yield record
@@ -97,22 +101,30 @@ def binding(task: str, spec: dict[str, Field], artifacts: dict[str, str]) -> str
     return fingerprint([task, {key: asdict(field) for key, field in spec.items()}, artifacts])
 
 
-def resolve(task: str, spec: dict[str, Field], artifacts: dict[str, str], votes: list[dict]) -> str:
+def reviewer(value: str) -> str:
+    if not isinstance(value, str) or not re.fullmatch("[A-Za-z0-9][A-Za-z0-9_.-]{0,47}", value):
+        raise ValueError("invalid reviewer ID")
+    return value.casefold()
+
+
+def resolve(task: str, spec: dict[str, Field], artifacts: dict[str, str],
+            votes: list[dict], *, reviewers: list[str]) -> str:
     """An independent judgment covers every present field, including optional ones."""
     if check(spec, artifacts):
         return "REVIEW"
+    roster = {reviewer(name) for name in reviewers}
+    if not isinstance(reviewers, list) or len(roster) != len(reviewers):
+        raise ValueError("invalid reviewer roster")
     digest = binding(task, spec, artifacts)
     seen = set()
     votes_by_field = {name: set() for name in artifacts}
     for vote in votes:
         if set(vote) != {"judge", "binding", "decisions"} or vote["binding"] != digest:
             raise ValueError("invalid or stale review")
-        judge = vote["judge"]
-        if not isinstance(judge, str) or not re.fullmatch("[A-Za-z0-9][A-Za-z0-9_.-]{0,47}", judge):
-            raise ValueError("invalid reviewer ID")
-        if judge.casefold() in seen:
-            raise ValueError("duplicate reviewer")
-        seen.add(judge.casefold())
+        judge = reviewer(vote["judge"])
+        if judge not in roster or judge in seen:
+            raise ValueError("unlisted or duplicate reviewer")
+        seen.add(judge)
         choices = vote["decisions"]
         if not isinstance(choices, dict) or set(choices) != set(artifacts):
             raise ValueError("incomplete review")

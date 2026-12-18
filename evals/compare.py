@@ -7,9 +7,13 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 BASE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BASE / "evals"))
+from review import paired_rows, records
+
 COMMON = "请完成下面的写作任务。不要调用工具。\n"
 MODES = ("plain", "final_copy")
 
@@ -49,16 +53,14 @@ def main() -> None:
     previous = {}
     observed = args.model
     if args.retry_from:
-        with args.retry_from.open(encoding="utf-8") as stream:
-            for line in stream:
-                record = json.loads(line)
-                if "error" in record:
-                    continue
-                key = (record["case"], record["mode"])
-                observed = observed or record["model"]
-                if key in previous or record["model"] != observed or not record["answer"].strip():
-                    raise ValueError("inconsistent previous trials")
-                previous[key] = record
+        for record in records(args.retry_from):
+            if "error" in record:
+                continue
+            key = (record["case"], record["mode"])
+            observed = observed or record["model"]
+            if key in previous or record["model"] != observed or not record["answer"].strip():
+                raise ValueError("inconsistent previous trials")
+            previous[key] = record
     with args.out.open("x", encoding="utf-8") as output:
         for i, case in enumerate(cases):
             for mode in MODES[::1 if i % 2 == 0 else -1]:
@@ -83,6 +85,11 @@ def main() -> None:
                     row.update(error=type(error).__name__)
                 output.write(json.dumps(row, ensure_ascii=False) + "\n")
                 output.flush()
+
+    try:
+        paired_rows(cases, args.out, BASE / "skills/final-copy/SKILL.md")
+    except ValueError as exc:
+        raise SystemExit("Incomplete comparison. Use --retry-from with a fresh --out path.") from exc
 
 
 if __name__ == "__main__":
