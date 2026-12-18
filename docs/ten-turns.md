@@ -1,6 +1,6 @@
 # 第十轮，门口该贴什么？
 
-在开发期间的一次独立试用中，模型在第一轮读取了[当时的技能正文](https://github.com/Howieu/final-copy/blob/66f1bbd/skills/final-copy/SKILL.md)，接下来沿用同一会话。以下是合成任务的逐轮对话。单次试用没有设置对照，也没有模拟宿主压缩。另见[两组对照](comparisons.md)和[事件回放](../evals/replay.py)。
+在开发期间的一次独立试用中，模型在第一轮读取了[当时的技能正文](https://github.com/Howieu/final-copy/blob/66f1bbdfd3485094056963679d6c102dd29cbe3e/skills/final-copy/SKILL.md)，接下来沿用同一会话。以下是合成任务的逐轮对话。单次试用没有设置对照，也没有模拟宿主压缩。另见[两组对照](comparisons.md)和[事件回放](../evals/replay.py)。
 
 ### 01　初稿
 
