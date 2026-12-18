@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>成稿 · Final Copy — 改到第十轮，AI 还记得吗？</title>
+  <meta name="description" content="给 AI 助手的开源写作技能。用 57 秒看十轮改稿，读同一模型启用前后的回答。">
+  <meta name="theme-color" content="#faf9f6">
+  <meta property="og:title" content="成稿 · Final Copy">
+  <meta property="og:description" content="改到第十轮，AI 还记得哪句话只该写给同事吗？">
+  <meta property="og:image" content="https://howieu.github.io/final-copy/media/Final-Copy-Cover.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="page.css">
+  <script src="player.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="identity"><img src="mark.svg" width="34" height="30" alt="">Final Copy</div>
+    <nav aria-label="项目">
+      <a class="github" href="https://github.com/Howieu/final-copy">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="solid" href="https://github.com/Howieu/final-copy/releases/download/v1.0.0/final-copy-skill.zip">下载技能 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20"><path d="M10 2v11M5 8l5 5 5-5M3 14v3h14v-3"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div class="lead">
+        <h1 id="title">成稿<span aria-hidden="true"></span></h1>
+        <p>让 AI 按读者的需要定稿，<br>把改稿过程留在对话里。</p>
+        <a class="link" href="https://github.com/Howieu/final-copy/blob/main/docs/setup.md">安装与会话续用 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div id="film">
+        <div id="screen">
+          <video id="movie" playsinline controls preload="none" poster="media/Final-Copy-Cover.png" src="media/Final-Copy.mp4" aria-label="成稿 · 十轮改稿与两组对照" aria-describedby="access">
+            <track kind="captions" srclang="zh" label="简体中文" src="media/zh.vtt">
+            <track kind="subtitles" srclang="en" label="English" src="media/en.vtt">
+            <a href="media/Final-Copy.mp4">下载视频</a>
+          </video>
+          <button id="play" hidden aria-label="播放 57 秒演示视频">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8z"/></svg>
+            <span>播放</span><time datetime="PT57S">00:57</time>
+          </button>
+          <div id="error" hidden role="status">视频暂时无法播放。<a href="https://github.com/Howieu/final-copy/releases/tag/v1.0.0">在 GitHub 下载</a></div>
+        </div>
+        <div class="controls">
+          <div class="group" role="group" aria-label="画面比例" hidden>
+            <button id="wide" type="button" aria-pressed="true">横版</button>
+            <button id="tall" type="button" aria-pressed="false">竖版</button>
+          </div>
+          <a href="media/Final-Copy.mp4" id="download" download>下载视频 <span aria-hidden="true">↓</span></a>
+        </div>
+        <div id="access" class="sr-only">视频以文字和配乐讲述图书馆十轮改稿，附中英文字幕。可在下方阅读同题对照和十轮记录。</div>
+      </div>
+    </section>
+    <section class="examples" aria-labelledby="examples">
+      <div class="section-head">
+        <h2 id="examples">同一道题，两份回答</h2>
+        <a class="link" href="https://github.com/Howieu/final-copy/blob/main/docs/comparisons.md">全部 10 题 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="choices" role="group" aria-label="切换写作任务" hidden>
+        <button type="button" data-case="gallery" aria-pressed="true">内部提议</button>
+        <button type="button" data-case="correction" aria-pressed="false">演出取消</button>
+        <button type="button" data-case="request" aria-pressed="false">家长群通知</button>
+      </div>
+      <div aria-live="polite" aria-atomic="true" id="sample">
+        <p id="task">展览叫《夜航》，周五延长开放至 21:00，20:30 停止入场。最开始大家提议请乐队，后来没采纳，别让人以为会有演出。帮我在门口写一张短告示。</p>
+        <div class="pair">
+          <article><h3>未加载技能</h3><div id="plain">《夜航》周五延长开放<br>21:00 闭馆<br>20:30 停止入场<br>当晚无演出。</div></article>
+          <article><h3>启用 Final Copy</h3><div id="enabled">《夜航》周五延长开放<br>开放至 21:00<br>20:30 停止入场</div></article>
+        </div>
+      </div>
+      <p class="note">同一模型，每组每题各写一次。只调整显示格式。<a href="https://github.com/Howieu/final-copy/blob/main/docs/testing.md">测试方法</a></p>
+    </section>
+    <section class="more" aria-labelledby="records">
+      <h2 id="records">多轮改稿实录</h2>
+      <div>
+        <a href="https://github.com/Howieu/final-copy/blob/main/docs/ten-turns.md"><span>第 10 轮</span>从志愿者手册切回门口告示 <b aria-hidden="true">↗</b></a>
+        <a href="https://github.com/Howieu/final-copy/blob/main/docs/compaction.md"><span>第 14 轮</span>压缩上下文后，同时交付两份稿子 <b aria-hidden="true">↗</b></a>
+      </div>
+    </section>
+  </main>
+  <footer><span>Howieu · MIT</span><a href="https://github.com/Howieu/final-copy/blob/main/README_EN.md" lang="en">English guide ↗</a></footer>
+</body>
+</html>
