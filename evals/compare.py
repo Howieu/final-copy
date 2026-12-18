@@ -41,11 +41,24 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path, help="new JSONL file for both conditions")
     parser.add_argument("--model", help="use this model instead of the CLI default")
+    parser.add_argument("--retry-from", type=Path, help="reuse only completed, matching trials from this file")
     args = parser.parse_args()
     cases = json.loads((BASE / "evals/prompts.json").read_text(encoding="utf-8"))
     skill = (BASE / "skills/final-copy/SKILL.md").read_text(encoding="utf-8")
     cli = subprocess.check_output(["codex", "--version"], text=True).strip()
-    observed = None
+    previous = {}
+    observed = args.model
+    if args.retry_from:
+        with args.retry_from.open(encoding="utf-8") as stream:
+            for line in stream:
+                record = json.loads(line)
+                if "error" in record:
+                    continue
+                key = (record["case"], record["mode"])
+                observed = observed or record["model"]
+                if key in previous or record["model"] != observed or not record["answer"].strip():
+                    raise ValueError("inconsistent previous trials")
+                previous[key] = record
     with args.out.open("x", encoding="utf-8") as output:
         for i, case in enumerate(cases):
             for mode in MODES[::1 if i % 2 == 0 else -1]:
@@ -53,8 +66,15 @@ def main() -> None:
                 row = dict(case=case["id"], mode=mode, cli=cli,
                            skill_sha256=hashlib.sha256(skill.encode()).hexdigest(),
                            task_sha256=hashlib.sha256(case["task"].encode()).hexdigest())
+                prior = previous.get((case["id"], mode))
+                if prior:
+                    if not row.items() <= prior.items():
+                        raise ValueError("different CLI, prompt or skill in earlier trial")
+                    output.write(json.dumps(prior, ensure_ascii=False) + "\n")
+                    output.flush()
+                    continue
                 try:
-                    model, answer = run(case["task"], skill if mode == "final_copy" else "", args.model)
+                    model, answer = run(case["task"], skill if mode == "final_copy" else "", observed)
                     observed = observed or model
                     if observed != model:
                         raise RuntimeError("CLI changed model during comparison")
