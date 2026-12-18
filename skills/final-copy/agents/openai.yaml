@@ -1,0 +1,6 @@
+interface:
+  display_name: "成稿 · Final Copy"
+  short_description: "Keep revisions focused on the reader and the evidence"
+  default_prompt: "$final-copy 请根据最新确认的内容定稿，保留必要事实和指定格式。"
+policy:
+  allow_implicit_invocation: true
