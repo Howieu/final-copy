@@ -19,7 +19,7 @@ REMINDER = (
     "Follow the latest scope for each output. Recheck accepted facts after revisions or compaction. "
     "New task, fresh facts. Do not guess missing decisions. "
     "只交用户要的格式。标题、正文、文件名、注释、提交和回复分别按读者需要写。"
-    "从最终事实出发，删去弃案、改稿过程、自辩和自证。按证据限定主张，保留必要的失败、风险、"
+    "只在内部讨论过的设想无需向读者澄清。删去弃案、改稿过程、自辩和自证。按证据限定主张，保留必要的失败、风险、"
     "兼容信息及指定对比或原文。成品不附核验口号。只在需要时另报真实操作与限制。"
 )
 STOPPED = (
