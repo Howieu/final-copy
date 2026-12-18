@@ -1,14 +1,14 @@
 # 成稿 · Final Copy
 
-[English](README_EN.md) · [下载技能](https://github.com/Howieu/final-copy/releases/download/v1.0.0/final-copy-skill.zip) · [安装与会话续用](docs/setup.md) · [对照试写](docs/comparisons.md)
+[English](README_EN.md) · [下载技能](https://github.com/Howieu/final-copy/releases/latest/download/final-copy-skill.zip) · [安装与会话续用](docs/setup.md) · [对照试写](docs/comparisons.md)
 
 **改到第十轮，AI 还记得哪句话只该写给同事吗？**
 
 成稿是一款给 Codex、Claude Code 等 AI 助手用的写作技能。改稿时，它会按读者区分哪些话该留下。配好会话钩子后，第一轮调用一次，后面即使只说“再短点”“换成短信”“定稿”，助手也会收到同样的写作提醒。
 
-[![两份展览告示的同题对照，点击查看完整视频](docs/preview.gif)](https://github.com/Howieu/final-copy/releases/tag/v1.0.0)
+[![两份展览告示的同题对照，点击在线播放](docs/preview.gif)](https://howieu.github.io/final-copy/)
 
-[57 秒横版视频](https://github.com/Howieu/final-copy/releases/download/v1.0.0/Final-Copy.mp4) · [手机竖版](https://github.com/Howieu/final-copy/releases/download/v1.0.0/Final-Copy-Vertical.mp4)
+[在线播放 · 57 秒](https://howieu.github.io/final-copy/) · [下载横版](https://github.com/Howieu/final-copy/releases/latest/download/Final-Copy.mp4) · [下载竖版](https://github.com/Howieu/final-copy/releases/latest/download/Final-Copy-Vertical.mp4)
 
 ## 门口告示该不该提演出？
 
@@ -52,7 +52,11 @@ python3 -I -B scripts/configure_hooks.py install --host codex --runtime "$HOME/.
 python3 -I -B scripts/configure_hooks.py install --host claude --runtime "$HOME/.local/share/final-copy/current"
 ```
 
-在 Codex 的 `/hooks` 或 Hooks 设置里审核两个命令。Claude Code 重新打开会话后检查钩子。启用后，命令放在消息开头。
+在 Codex 的 `/hooks` 或 Hooks 设置里审核两个命令。Claude Code 重新打开会话后检查钩子。
+
+在项目根目录运行 `python3 -I -B scripts/check_codex.py`，可以查看 Codex CLI 发现的技能和两条命令。如果显示 `untrusted` 或 `modified`，请在 `/hooks` 中核对具体命令。提醒需要宿主允许执行才会生效。
+
+启用后，命令放在消息开头。
 
 | 你输入的内容 | 本地钩子做什么 |
 |---|---|

@@ -1,12 +1,12 @@
 # Final Copy
 
-[中文](README.md) · [Download the skill](https://github.com/Howieu/final-copy/releases/download/v1.0.0/final-copy-skill.zip) · [57-second demo](https://github.com/Howieu/final-copy/releases/download/v1.0.0/Final-Copy.mp4)
+[中文](README.md) · [Download the skill](https://github.com/Howieu/final-copy/releases/latest/download/final-copy-skill.zip) · [Watch the 57-second film with English subtitles](https://howieu.github.io/final-copy/)
 
 **After ten rounds of edits, does your assistant still know which sentence belongs in the staff handbook?**
 
 Final Copy is an editing skill for Codex, Claude Code and compatible assistants. It keeps the latest decision for each audience, checks claims against the evidence, and returns the requested format. The instructions and examples are primarily in Chinese. The skill follows the language of the task.
 
-[![Demo with two exhibition notices](docs/preview.gif)](https://github.com/Howieu/final-copy/releases/tag/v1.0.0)
+[![Demo with two exhibition notices](docs/preview.gif)](https://howieu.github.io/final-copy/)
 
 ## What changes?
 
@@ -43,7 +43,7 @@ python3 -I -B scripts/configure_hooks.py install --host codex --runtime "$HOME/.
 python3 -I -B scripts/configure_hooks.py install --host claude --runtime "$HOME/.local/share/final-copy/current"
 ```
 
-Review both commands in Codex with [`/hooks`](https://learn.chatgpt.com/docs/hooks). For Claude Code, reopen your session and check [hook settings](https://code.claude.com/docs/en/hooks). Launching the skill explicitly at the start of a message opts in that conversation. Use `--off` to stop reminders or `--once` for one turn without changing the switch.
+Review both commands in Codex with [`/hooks`](https://learn.chatgpt.com/docs/hooks). Run `python3 -I -B scripts/check_codex.py` to see what the local Codex CLI detects. If a hook is marked `modified` or `untrusted`, review its exact definition before enabling it. For Claude Code, reopen your session and check [hook settings](https://code.claude.com/docs/en/hooks). Launching the skill explicitly at the start of a message opts in that conversation. Use `--off` to stop reminders or `--once` for one turn without changing the switch.
 
 The hook checks each submitted prompt locally. It stores an empty marker named with a hash of the session ID. It sends no network requests and stores no prompt text. If the session ID stays the same, the rule is sent again after resume or compaction. Missing source material still needs to be supplied. Other hosts can use the skill without these hooks.
 
